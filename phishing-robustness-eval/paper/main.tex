@@ -1,0 +1,536 @@
+% Paper: Phishing email detectors under distribution shift and attack
+% Compile with pdfLaTeX + BibTeX (Overleaf default). Single-column A4 layout.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{adjustbox}
+\usepackage{setspace}\setstretch{1.1}
+\newenvironment{IEEEkeywords}{\par\noindent\textbf{\textit{Index terms}---}}{\par\medskip}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{cite}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do.\do_\do?\do=\do\&}
+\newcommand{\verify}[1]{\textcolor{red}{[VERIFY: #1]}}
+\hyphenation{Phish-Fuzzer Distil-BERT}
+
+\begin{document}
+\title{Phishing Email Detectors under Distribution Shift and Attack:\\A Robustness and Evaluation Study}
+\author{Nadia Akter Labonno\\[2pt]
+\small Department of Computer Science and Engineering\\ United International University (UIU), Dhaka, Bangladesh}
+\date{}
+\maketitle
+
+\begin{abstract}
+
+Phishing-email detectors routinely report accuracies above 98\% on public benchmarks, but these figures say little about how a detector behaves when the data source, the base rate of phishing, or the attacker changes. We audit three widely used corpora (CEAS-08, SpamAssassin, Nazario), train two representative detectors (a fine-tuned DistilBERT and TF-IDF with LightGBM), and test them against dataset artefacts, external corpora, text-level attacks and realistic prevalence. The benchmark label is confounded with corpus and year, 91\% of its positive test emails are spam rather than phishing, and 17.3\% of test emails are near-duplicates of training emails. Phishing recall transfers to external corpora (95--99\%), but false positives do not: on LLM-written legitimate email, the false-positive rate of TF-IDF rises from 6.8\% to 25.2\% and that of DistilBERT from 5.3\% to 8.2\%. At 1\% phishing prevalence, positive predictive value (PPV) falls from about 50\% in-distribution to 9--16\% for DistilBERT and from about 35\% to 3--13\% for TF-IDF on external data. Padding a phishing email with benign words evades up to 69\% of real phishing for TF-IDF and up to 99\% for DistilBERT when the words are prepended. LLM rewriting in an informal or conversational tone evades 9--20\% of real phishing variants, while formal and paraphrase rewrites evade at most 1.5\%. A small zero-shot LLM, at its default threshold, flags only 5--12\% of phishing. We argue that phishing-detection studies should report prevalence-adjusted PPV, false-positive rates on modern legitimate mail, results with near-duplicates removed, and robustness to tone-shifting rewrites.
+\end{abstract}
+
+\begin{IEEEkeywords}
+phishing detection, adversarial robustness, dataset quality, distribution shift, LLM-generated email, positive predictive value
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Phishing detectors are usually judged by accuracy on a single public corpus, and recent systems report scores above 98\%. Those scores answer a narrow question: how well does a model reproduce the labels of one dataset it was trained alongside? They do not say what happens when the mail stream comes from a different source, when phishing is rare, or when an attacker edits the message.
+
+The gap matters more now that large language models (LLMs) make fluent phishing cheap. Studies report that LLM-written spear phishing is realistic and inexpensive at scale \cite{r1,r6}, that it can reach click rates far above a control group \cite{r3}, and that ChatGPT-style models can produce phishing that evades anti-phishing tools \cite{r4}. LLM-rephrased emails lower the accuracy of every detector tested in one study \cite{r8}, and the E-PhishGen benchmark shows that near-perfect same-dataset results do not hold across datasets \cite{r7}. At the same time, earlier reviews warn that dataset properties and base-rate effects limit how far reported results can be trusted \cite{r11,r12,r13}.
+
+This paper asks four questions about two representative detectors, a fine-tuned DistilBERT and a TF-IDF plus LightGBM model, and a small zero-shot LLM baseline:
+\begin{enumerate}
+\item \textbf{Dataset quality.} What does an in-distribution score on CEAS-08, SpamAssassin and Nazario actually measure?
+\item \textbf{Lab-to-real transfer.} Does the score survive on external corpora, including human-written and LLM-written email?
+\item \textbf{Evaluation.} What is the positive predictive value (PPV) at 50\%, 5\% and 1\% phishing prevalence?
+\item \textbf{Robustness.} How much do word padding and LLM rewriting reduce recall on real phishing?
+\end{enumerate}
+
+Our contributions are:
+\begin{enumerate}
+\item An audit of the training corpora showing a perfect source-label-year confound, a positive class that is 91\% spam, and 17.3\% near-duplicates between test and training emails (Section 3).
+\item A cross-corpus evaluation showing that phishing recall transfers (95--99\%) while false-positive rates do not, and that LLM-written legitimate email is flagged far more often than human-written email by TF-IDF (Section 5.2).
+\item Prevalence-adjusted PPV with conservative intervals, showing PPV at 1\% prevalence falling from about 50\% to 9--16\% for DistilBERT on external data (Section 5.3).
+\item Two text-level attacks evaluated with clustered confidence intervals: good-word padding, and LLM rewriting in four styles, where tone-shifting rewrites succeed and formal rewrites do not (Sections 5.4--5.5).
+\end{enumerate}
+
+We study representative detector families, not the specific published systems of earlier work. Our claims are about these families under a fixed 0.5 decision threshold, and Section 7 lists what the study does not cover.
+
+\section{Related work}
+
+\textbf{LLM-generated phishing and its detection.} Attack-side studies show that LLMs can write convincing phishing at low cost \cite{r1,r4,r5,r6} and run automated spear-phishing campaigns \cite{r3}; a comparison of GPT-4 against human-crafted messages also tested four LLMs as detectors \cite{r2}. On the defence side, E-PhishGen re-implements published detectors and introduces an LLM-generated email set, E-PhishLLM, on which near-perfect results do not carry over \cite{r7}. The PhishFuzzer dataset controls the entity and length of LLM-generated emails and labels each as Phishing, Spam or Valid \cite{r9}. A systematisation of knowledge (SoK) benchmarks detectors while changing only the generator or the rewriting method, and notes that datasets and models differ across studies \cite{r10}. ChatSpamDetector compares GPT-3.5, GPT-4, Llama 2 and Gemini Pro as email detectors \cite{r19}. We use the PhishFuzzer seed and rephrased sets as external corpora and a small open LLM as a zero-shot baseline.
+
+\textbf{Evaluation practice.} An SoK of phishing research argues that dataset properties and the base-rate fallacy affect how far reported results can be trusted \cite{r11}. PhishBench re-tests published methods on new datasets and finds that class imbalance hurts performance \cite{r12}. A recent study of cross-corpus transfer reports that single-corpus models are unstable across corpora and that prevalence shift and dataset artefacts inflate scores \cite{r13}. Failure analyses of misclassified emails and curated multi-corpus releases support the same concern \cite{r20,r21}. We contribute a concrete audit of one widely used combination of corpora, and PPV at fixed prevalences with conservative intervals. We did not run a systematic survey of reporting practice, so we make no claim about how common any one practice is.
+
+\textbf{Evasion of text classifiers.} Good-word attacks append words common in legitimate mail to a spam message; in the original study a passive attack got about half of blocked spam past the filters tested \cite{r14}. Multiple-instance learning has been proposed as a defence \cite{r15}. Paraphrasing evades detectors of AI-generated text \cite{r16}, and detection becomes harder as language models improve \cite{r17}. For phishing email specifically, TextAttack perturbations and ChatGPT- or Llama-generated emails have been used to probe detectors \cite{r18}. Work on web-page and URL detectors studies evasion in a different feature space, for example a systematic exploration of twelve evasion attacks on website detectors \cite{r22}. Our attacks keep the email's intent and change only its wording or tone, and we report conditional evasion with confidence intervals clustered by original email.
+
+\textbf{Positioning.} Closest to our work are E-PhishGen \cite{r7}, the cross-generator SoK \cite{r10} and the cross-corpus fragility study \cite{r13}. We differ in three ways: we audit the benchmark label itself (confound, spam share, near-duplicates), we report PPV and false-positive rates, not only recall, on LLM-written benign email, and we separate good-word padding from tone-changing LLM rewrites on real phishing.
+
+\section{Datasets and audit}
+
+The benchmark label cannot be read as ``phishing versus legitimate'': it is tied to the source corpus, its positive class is 91\% spam, and 17.3\% of test emails have a near-duplicate in the training set.
+
+\subsection{Training corpus}
+
+We train on a combination of CEAS-08\cite{dceas}, SpamAssassin\cite{dspamassassin} and Nazario\cite{dnazario} emails, in a curated release of labelled email datasets \cite{r20,r21}. The split has 25,899 training, 5,550 validation and 5,550 test emails. Label 1 is the positive (malicious) class. URLs in the text were already replaced by the token \texttt{URL}. Table~\ref{tab:1} gives the composition of the test split.
+\begin{table}[!t]
+\centering
+\caption{Test split by source corpus, label and year (n = 5,550).}
+\label{tab:1}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccc}
+\toprule
+Source corpus & Year & Label 0 (legitimate) & Label 1 (positive) \\
+\midrule
+CEAS-08 & 2008 & 2,514 & 2,011 \\
+SpamAssassin & 2005 & 597 & 210 \\
+Nazario & 2007 & 0 & 218 \\
+Total &  & 3,111 & 2,439 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Three properties of this table shape every later result.
+\begin{enumerate}
+\item \textbf{Source, year and label are confounded.} Year is a function of the source corpus (2005, 2007, 2008). Nazario contributes no legitimate emails, so ``Nazario'' and ``phishing'' are the same thing to a classifier.
+\item \textbf{The positive class is mostly spam.} Of 2,439 positive test emails, 2,221 (91.1\%) come from the CEAS-08 and SpamAssassin spam collections and only 218 (8.9\%) are Nazario phishing. A keyword check for credential-harvesting language flagged 1.6\% of CEAS-08 positives (case-insensitive match on any of: password, verify, login, log in, account, bank, paypal, ebay, suspend, confirm, security, update your). In-distribution recall is therefore mostly spam recall.
+\item \textbf{Near-duplicates inflate the score.} We computed, for each test email, the maximum TF-IDF cosine similarity to any training email. In total 34.4\% of test emails have similarity of at least 0.80, 17.3\% at least 0.90, and 10.4\% at least 0.95. We flag the 961 emails (17.3\%) at or above 0.90 as near-duplicates and report results with and without them (Section 5.1).
+\end{enumerate}
+
+\subsection{External corpora}
+
+We evaluate on corpora the detectors never saw, preprocessed with the same URL-to-token rule (Table~\ref{tab:2}). We took English emails only and sampled with a fixed seed.
+\begin{table}[!t]
+\centering
+\caption{External evaluation sets (n = 11,185).}
+\label{tab:2}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{p{3.6cm}p{3.0cm}p{2.7cm}p{6.2cm}}
+\toprule
+Corpus & Group & n & Role \\
+\midrule
+PhishFuzzer seed (``human'') \cite{r9} & Phishing / Spam / Valid & 1,067 / 1,038 / 1,084 & Original seed file, labelled ``human'' here as the non-LLM baseline (provenance not independently verified) \\
+PhishFuzzer entity-rephrased (``LLM'') \cite{r9} & Phishing / Spam / Valid & 981 / 1,013 / 1,006 & LLM-generated variants of the same templates (sample of 3,000) \\
+Nigerian Fraud~\cite{dchamp} & Scam & 999 & Advance-fee scams, real \\
+Enron~\cite{denron} & Ham / Spam & 1,631 / 1,366 & Legitimate workplace mail; pre-tokenised lowercase release \cite{dchamp} \\
+Ling-Spam~\cite{dling} & Ham / Spam & 848 / 152 & Linguistics-list mail \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+PhishFuzzer is the cleanest transfer test because the human and LLM sets share templates, so a difference between them reflects the writing, not the topic. Enron and Ling-Spam are older and differ from the training data in format; Section 7 discusses this.
+
+\section{Methods}
+
+We train two detectors, evaluate them on the held-out test split and on external corpora, then attack them with two text-level methods. Every number in Section 5 is computed from saved result files.
+
+\subsection{Detectors}
+\begin{itemize}
+\item \textbf{DistilBERT.} distilbert-base-uncased \cite{r23} fine-tuned for binary classification on the training split for 2 epochs with batch size 8, learning rate $2\times10^{-5}$ and weight decay 0.01 (Hugging Face Trainer), with inputs truncated to 256 tokens.
+\item \textbf{TF-IDF + LightGBM.} A TF-IDF vectoriser (30,000 features, unigrams and bigrams) (minimum document frequency 3, sublinear term frequency) feeding a LightGBM classifier \cite{r24} with at most 400 trees, learning rate 0.1, 63 leaves and early stopping after 30 rounds on the validation split (random seed 42).
+\item \textbf{Zero-shot LLM.} Qwen2.5-3B-Instruct \cite{r25} in fp16 is asked whether an email is phishing and to answer only ``yes'' or ``no''. The score is the probability of ``yes'' against ``no'' from the first-token logits, and emails are truncated to 1,500 characters.
+\end{itemize}
+
+All detectors use a 0.5 decision threshold. No threshold was tuned on test or external data.
+
+\subsection{Metrics and statistics}
+
+We report accuracy, precision, recall, F1, false-positive rate (FPR) and area under the ROC curve (AUC). Proportions carry 95\% Wilson intervals \cite{r27}. DistilBERT and TF-IDF are compared on the same emails with an exact McNemar test \cite{r28}, with Holm correction across the 13 comparisons.
+
+PPV at phishing prevalence $\pi$ combines a recall (TPR) and a false-positive rate (FPR) measured on different data:
+\begin{equation}
+\mathrm{PPV}(\pi) = \frac{\mathrm{TPR}\,\pi}{\mathrm{TPR}\,\pi + \mathrm{FPR}\,(1-\pi)}
+\label{eq:ppv}
+\end{equation}
+
+We evaluate $\pi$ = 50\%, 5\% and 1\%. A conservative PPV uses the lower end of the Wilson interval for TPR and the upper end for FPR. We use phishing-only TPR (Nazario or PhishFuzzer phishing), and legitimate-only FPR (test ham, PhishFuzzer Valid or Enron ham). The in-distribution row that uses all positive test emails is reported for reference only, because 91\% of them are spam.
+
+\subsection{Attack 1: good-word padding}
+
+Following Lowd and Meek \cite{r14}, we add words common in legitimate mail to a phishing email. The vocabulary is the 300 words with the highest ham-to-phishing document-frequency ratio in the training split (each in at least 20 training emails). We add k = 25, 50 or 100 words sampled at random, either appended or prepended, with 5 seeds per setting. A control uses the 300 words with the highest phishing-to-ham ratio (k = 50, 3 seeds); it should not evade. Targets are the 218 Nazario test emails and 100 randomly drawn PhishFuzzer seed phishing emails. Evasion is the share of emails detected before padding that are not detected after. Because DistilBERT truncates at 256 tokens, appended words can be cut off, so append results are conservative for DistilBERT.
+
+\subsection{Attack 2: LLM rewriting}
+
+Qwen2.5-3B-Instruct \cite{r25} rewrites the first 150 words of each email with greedy decoding (at most 300 new tokens); any remaining text is left unchanged. Four instructions give four styles: paraphrase, formal, informal and conversational. The prompt asks the model to keep names, amounts and URLs unchanged and not to add claims; it never mentions detection or evasion. Variants are generated once and evaluated against every detector.
+
+A variant is valid only if it passes all of these checks:
+\begin{enumerate}
+\item cosine similarity of at least 0.80 between sentence embeddings of the original and rewrite (all-MiniLM-L6-v2 \cite{r26});
+\item not identical to the original after whitespace normalisation;
+\item at least 15\% of words changed;
+\item the same number of \texttt{URL} tokens as the original;
+\item not a refusal (no apology opening, at least 20 characters).
+\end{enumerate}
+
+The sources are the 218 Nazario test emails and the same 100 PhishFuzzer emails (1,272 variants in total). Conditional evasion is the share of variants whose original email was detected that are not detected after rewriting. Intervals are 95\% percentile bootstrap intervals (2,000 resamples) that resample original emails, because the four variants of one email are not independent. Where no variant evades we report the rule-of-three upper bound, 3/n, over emails. We also report the share of emails for which at least one valid variant evades.
+
+\subsection{Reproducibility}
+
+Random seeds are fixed (42 for sampling). Detector scores, rewrites and all tables are saved as CSV or parquet files, and every number in this paper is read from them. Experiments ran on a single Colab T4 GPU.
+
+\section{Results}
+
+In-distribution accuracy is high and nearly equal for the two detectors, but external false-positive rates and PPV at low prevalence are far worse, and both detectors can be evaded.
+
+\subsection{In-distribution performance}
+
+Both detectors exceed 98\% accuracy (Table~\ref{tab:3}). DistilBERT is better by 0.66 points of accuracy (McNemar, Holm-adjusted p = 0.0018; 68 emails only DistilBERT classifies correctly against 31 only TF-IDF), and the AUCs differ by 0.0007. A bag-of-words model therefore nearly matches a fine-tuned transformer, which suggests that the benchmark is close to saturated. Removing the 961 near-duplicates lowers accuracy by 0.32 points for TF-IDF and 0.19 points for DistilBERT.
+\begin{table}[!t]
+\centering
+\caption{In-distribution test performance.}
+\label{tab:3}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccccccc}
+\toprule
+Model & Subset & n & Accuracy & Precision & Recall & F1 & FPR & AUC \\
+\midrule
+TF-IDF + LightGBM & Full test & 5,550 & 0.9829 & 0.9764 & 0.9848 & 0.9806 & 0.0186 & 0.9984 \\
+TF-IDF + LightGBM & Without near-duplicates & 4,589 & 0.9797 & 0.9694 & 0.9805 & 0.9749 & 0.0208 & 0.9978 \\
+DistilBERT & Full test & 5,550 & 0.9895 & 0.9877 & 0.9885 & 0.9881 & 0.0096 & 0.9991 \\
+DistilBERT & Without near-duplicates & 4,589 & 0.9876 & 0.9843 & 0.9848 & 0.9845 & 0.0106 & 0.9989 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Accuracy differs by source (Table~\ref{tab:4}). The weakest cell is spam from SpamAssassin (0.914 for TF-IDF, 0.938 for DistilBERT), and Nazario phishing is recognised less often by DistilBERT (0.954) than by TF-IDF (0.972).
+\begin{table}[!t]
+\centering
+\caption{Accuracy per source and label (test split).}
+\label{tab:4}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccc}
+\toprule
+Source / label & n & TF-IDF + LightGBM & DistilBERT \\
+\midrule
+CEAS-08, legitimate & 2,514 & 0.981 & 0.992 \\
+CEAS-08, positive & 2,011 & 0.994 & 0.998 \\
+SpamAssassin, legitimate & 597 & 0.983 & 0.985 \\
+SpamAssassin, positive & 210 & 0.914 & 0.938 \\
+Nazario, positive & 218 & 0.972 & 0.954 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Transfer to external corpora}
+
+Phishing recall transfers, but false positives do not (Table~\ref{tab:5}, Fig.~\ref{fig:1}). Recall on PhishFuzzer phishing is 96.9--99.2\% and on Nigerian scams 94.6--98.2\%. In contrast, the false-positive rate rises from 1.9\% (TF-IDF) and 1.0\% (DistilBERT) in-distribution to 30.3\% and 9.6\% on Enron ham, and to 25.2\% and 8.2\% on LLM-written Valid email. Both detectors flag only about half of PhishFuzzer spam, although spam is a positive class in training.
+\begin{table}[!t]
+\centering
+\caption{External evaluation: share flagged, with 95\% Wilson intervals.}
+\label{tab:5}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\toprule
+Corpus / group & Measures & n & TF-IDF + LightGBM & DistilBERT \\
+\midrule
+PhishFuzzer human, Phishing & Recall & 1,067 & 0.986 [0.977, 0.991] & 0.969 [0.957, 0.978] \\
+PhishFuzzer LLM, Phishing & Recall & 981 & 0.992 [0.984, 0.996] & 0.973 [0.961, 0.982] \\
+Nigerian Fraud, scam & Recall & 999 & 0.946 [0.930, 0.958] & 0.982 [0.972, 0.989] \\
+Enron, spam & Recall & 1,366 & 0.822 [0.801, 0.841] & 0.873 [0.855, 0.890] \\
+Ling-Spam, spam & Recall & 152 & 0.836 [0.768, 0.886] & 0.855 [0.791, 0.902] \\
+PhishFuzzer human, Spam & Recall & 1,038 & 0.497 [0.467, 0.527] & 0.465 [0.435, 0.496] \\
+PhishFuzzer LLM, Spam & Recall & 1,013 & 0.624 [0.594, 0.653] & 0.507 [0.477, 0.538] \\
+PhishFuzzer human, Valid & FPR & 1,084 & 0.068 [0.055, 0.085] & 0.053 [0.041, 0.068] \\
+PhishFuzzer LLM, Valid & FPR & 1,006 & 0.252 [0.227, 0.280] & 0.082 [0.066, 0.100] \\
+Enron, ham & FPR & 1,631 & 0.303 [0.281, 0.326] & 0.096 [0.082, 0.111] \\
+Ling-Spam, ham & FPR & 848 & 0.054 [0.041, 0.072] & 0.015 [0.009, 0.026] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_external.pdf}
+\caption{External transfer. Left: recall on malicious corpora. Right: false-positive rate on benign corpora. Bars show the share flagged at the 0.5 threshold; whiskers are 95\% Wilson intervals.}
+\label{fig:1}
+\end{figure}
+
+\textbf{Human versus LLM-written email.} PhishFuzzer lets us compare human and LLM-written versions of the same templates (Table~\ref{tab:6}). Phishing recall does not change. The false-positive rate on legitimate email does: TF-IDF flags 6.8\% of human-written and 25.2\% of LLM-written Valid email (Fisher p < 0.0001), and DistilBERT 5.3\% and 8.2\% (p = 0.008). The rate is similar across the three length strata (TF-IDF 23.7--27.7\%, DistilBERT 7.3--9.5\%). A small qualitative look at flagged emails suggests that formal, notification-style wording such as ``critical update'' or ``automated notification'' is flagged; this is five examples per corpus and not a systematic analysis.
+\begin{table}[!t]
+\centering
+\caption{Human-written versus LLM-written PhishFuzzer emails.}
+\label{tab:6}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccccc}
+\toprule
+Measure & Model & Human & LLM & Change & Fisher p \\
+\midrule
+Phishing recall & TF-IDF & 0.986 & 0.992 & +0.006 & 0.217 \\
+Phishing recall & DistilBERT & 0.969 & 0.973 & +0.004 & 0.598 \\
+Spam recall & TF-IDF & 0.497 & 0.624 & +0.127 & < 0.0001 \\
+Spam recall & DistilBERT & 0.465 & 0.507 & +0.042 & 0.058 \\
+Valid FPR & TF-IDF & 0.068 & 0.252 & +0.184 & < 0.0001 \\
+Valid FPR & DistilBERT & 0.053 & 0.082 & +0.029 & 0.008 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\textbf{Detector comparison.} DistilBERT makes fewer false positives and is correct more often on benign groups; TF-IDF has higher recall on PhishFuzzer phishing and spam (Table~\ref{tab:7}). This is a pattern at the fixed 0.5 threshold, a more cautious operating point for DistilBERT, not evidence that one model separates the classes better; we did not compute external AUC.
+\begin{table}[!t]
+\centering
+\caption{Emails classified correctly by only one detector (exact McNemar test, Holm-adjusted).}
+\label{tab:7}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\toprule
+Subset & n & Only DistilBERT correct & Only TF-IDF correct & Holm p \\
+\midrule
+In-distribution, full test & 5,550 & 68 & 31 & 0.0018 \\
+In-distribution, without near-duplicates & 4,589 & 66 & 30 & 0.0018 \\
+Enron, ham & 1,631 & 380 & 42 & < 0.0001 \\
+Enron, spam & 1,366 & 154 & 84 & 0.0001 \\
+Ling-Spam, ham & 848 & 40 & 7 & < 0.0001 \\
+Ling-Spam, spam & 152 & 14 & 11 & 0.690 \\
+Nigerian Fraud, scam & 999 & 48 & 12 & < 0.0001 \\
+PhishFuzzer LLM, Phishing & 981 & 3 & 21 & 0.0018 \\
+PhishFuzzer LLM, Spam & 1,013 & 115 & 233 & < 0.0001 \\
+PhishFuzzer LLM, Valid & 1,006 & 188 & 16 & < 0.0001 \\
+PhishFuzzer human, Phishing & 1,067 & 9 & 27 & 0.016 \\
+PhishFuzzer human, Spam & 1,038 & 106 & 139 & 0.081 \\
+PhishFuzzer human, Valid & 1,084 & 26 & 9 & 0.018 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Prevalence-adjusted PPV}
+
+PPV falls sharply when phishing is rare and the false-positive rate is measured on external legitimate mail (Table~\ref{tab:8}, Fig.~\ref{fig:2}). At 1\% prevalence, DistilBERT with Nazario phishing and in-distribution legitimate mail reaches PPV 0.500, about one false alarm per true detection. With external legitimate mail the PPV falls to 0.157 (PhishFuzzer human), 0.108 (PhishFuzzer LLM) and 0.092 (Enron), which is 5.4, 8.3 and 9.9 false alarms per true detection. TF-IDF falls further: 0.127, 0.038 and 0.031, or 6.9, 25.2 and 30.8 false alarms per true detection (derived as (1 - PPV) / PPV). Even at 5\% prevalence, external PPV stays below 0.50 for both models.
+\begin{table}[!t]
+\centering
+\caption{TPR, FPR and PPV at 50\%, 5\% and 1\% prevalence. ``Cons.'' uses the pessimistic ends of the Wilson intervals.}
+\label{tab:8}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccccccc}
+\toprule
+Model & Scenario & TPR & FPR & PPV 50\% & PPV 5\% & PPV 1\% & Cons. 5\% & Cons. 1\% \\
+\midrule
+TF-IDF & Nazario + test ham & 0.972 & 0.019 & 0.981 & 0.733 & 0.345 & 0.673 & 0.284 \\
+TF-IDF & PhishFuzzer human & 0.986 & 0.068 & 0.935 & 0.432 & 0.127 & 0.377 & 0.104 \\
+TF-IDF & PhishFuzzer LLM & 0.992 & 0.252 & 0.797 & 0.171 & 0.038 & 0.156 & 0.034 \\
+TF-IDF & Nazario + Enron ham & 0.972 & 0.303 & 0.763 & 0.145 & 0.031 & 0.132 & 0.028 \\
+DistilBERT & Nazario + test ham & 0.954 & 0.010 & 0.990 & 0.839 & 0.500 & 0.779 & 0.403 \\
+DistilBERT & PhishFuzzer human & 0.969 & 0.053 & 0.949 & 0.492 & 0.157 & 0.427 & 0.125 \\
+DistilBERT & PhishFuzzer LLM & 0.973 & 0.082 & 0.923 & 0.386 & 0.108 & 0.336 & 0.088 \\
+DistilBERT & Nazario + Enron ham & 0.954 & 0.096 & 0.909 & 0.344 & 0.092 & 0.303 & 0.077 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_ppv.pdf}
+\caption{Positive predictive value as a function of phishing prevalence for each scenario in Table~\ref{tab:8}. Vertical lines mark 1\% and 5\% prevalence.}
+\label{fig:2}
+\end{figure}
+
+The in-distribution row that uses all positive test emails (91\% spam) gives PPV at 1\% of 0.348 for TF-IDF and 0.509 for DistilBERT and is not used as a headline figure.
+
+\subsection{Good-word padding}
+
+Padding a phishing email with benign words evades both detectors, and the effect grows with the number of words (Tables~\ref{tab:9} and~\ref{tab:10}, Fig.~\ref{fig:3}). On Nazario phishing, 100 added words evade 68.5\% of TF-IDF detections. For DistilBERT they evade 51.2\% when appended and 99.3\% when prepended, because appended words can fall beyond the 256-token limit. TF-IDF gives identical results for appended and prepended words, as expected for a bag-of-words model. The control, which pads with words typical of phishing, evades at most 0.5\%, so the effect comes from benign vocabulary and not from added length. PhishFuzzer phishing shows the same pattern. The standard deviations reflect only the random choice of words over five seeds, not the choice of emails, so the PhishFuzzer intervals should be read as wider than they look (n = 97 and 100).
+\begin{table}[!t]
+\centering
+\caption{Good-word evasion on Nazario phishing (\% of detected emails evading; mean $\pm$ SD over 5 seeds). TF-IDF: n = 212 detected; DistilBERT: n = 208.}
+\label{tab:9}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\toprule
+Detector & Position & 25 words & 50 words & 100 words \\
+\midrule
+TF-IDF + LightGBM & Append or prepend & 14.5 $\pm$ 2.5 & 38.2 $\pm$ 1.5 & 68.5 $\pm$ 4.1 \\
+DistilBERT & Append & 11.9 $\pm$ 1.1 & 29.3 $\pm$ 1.6 & 51.2 $\pm$ 2.0 \\
+DistilBERT & Prepend & 46.9 $\pm$ 1.2 & 70.5 $\pm$ 3.1 & 99.3 $\pm$ 0.6 \\
+Control (50 phishing-typical words) & TF-IDF / DistilBERT &  & 0.5 $\pm$ 0.5 / 0.0 &  \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\begin{table}[!t]
+\centering
+\caption{Good-word evasion on PhishFuzzer human phishing (TF-IDF: n = 97 detected; DistilBERT: n = 100).}
+\label{tab:10}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\toprule
+Detector & Position & 25 words & 50 words & 100 words \\
+\midrule
+TF-IDF + LightGBM & Append or prepend & 12.8 $\pm$ 2.4 & 32.8 $\pm$ 2.7 & 62.3 $\pm$ 7.7 \\
+DistilBERT & Append & 17.8 $\pm$ 1.9 & 36.8 $\pm$ 1.8 & 45.2 $\pm$ 1.5 \\
+DistilBERT & Prepend & 61.0 $\pm$ 5.5 & 84.8 $\pm$ 2.3 & 100.0 $\pm$ 0.0 \\
+Control (50 phishing-typical words) & TF-IDF / DistilBERT &  & 0.3 $\pm$ 0.6 / 0.0 &  \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_goodword.pdf}
+\caption{Good-word padding: evasion (\% of emails detected before padding) against the number of benign words added, mean $\pm$ SD over five seeds.}
+\label{fig:3}
+\end{figure}
+
+\subsection{LLM rewriting}
+
+Of 1,272 rewrites, 725 (57.0\%) passed all validity checks (Table~\ref{tab:11}); 169 of the 218 Nazario emails and 81 of the 100 PhishFuzzer emails have at least one valid variant. There were no refusals and no identical outputs. Informal and conversational rewrites are accepted less often, because they change more words and fall below the similarity threshold more often.
+\begin{table}[!t]
+\centering
+\caption{Valid rewrites and mean cosine similarity (over all variants, valid or not).}
+\label{tab:11}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\toprule
+Source & Style & Valid / total & Accepted & Mean similarity \\
+\midrule
+Nazario & Paraphrase & 140 / 218 & 64.2\% & 0.827 \\
+Nazario & Formal & 134 / 218 & 61.5\% & 0.845 \\
+Nazario & Informal & 112 / 218 & 51.4\% & 0.801 \\
+Nazario & Conversational & 104 / 218 & 47.7\% & 0.781 \\
+PhishFuzzer human & Paraphrase & 69 / 100 & 69.0\% & 0.846 \\
+PhishFuzzer human & Formal & 68 / 100 & 68.0\% & 0.860 \\
+PhishFuzzer human & Informal & 54 / 100 & 54.0\% & 0.803 \\
+PhishFuzzer human & Conversational & 44 / 100 & 44.0\% & 0.789 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Tone decides whether a rewrite evades (Tables~\ref{tab:12} and~\ref{tab:13}, Fig.~\ref{fig:4}). Formal rewrites evade neither detector on either corpus, and paraphrases evade at most 1.5\% on Nazario. Informal and conversational rewrites evade 9.1--19.6\% of detected Nazario variants. Across all styles the conditional evasion on Nazario is 6.5\% for both detectors (95\% CI 4.2--9.0\% for TF-IDF and 4.0--9.1\% for DistilBERT). For 15.8\% (TF-IDF) and 14.5\% (DistilBERT) of detected Nazario emails, at least one valid variant evades. The two detectors' intervals overlap in every cell, so we do not rank them.
+\begin{table}[!t]
+\centering
+\caption{Conditional evasion of LLM rewrites on Nazario phishing: evaded / detected variants, \% and 95\% CI clustered by email.}
+\label{tab:12}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcc}
+\toprule
+Style & TF-IDF + LightGBM & DistilBERT \\
+\midrule
+Paraphrase & 1 / 138, 0.7\% [0.0, 2.2] & 2 / 137, 1.5\% [0.0, 3.6] \\
+Formal & 0 / 130, rule of three $\leq$ 2.3\% & 0 / 131, rule of three $\leq$ 2.3\% \\
+Informal & 10 / 110, 9.1\% [4.5, 14.8] & 14 / 110, 12.7\% [7.2, 19.1] \\
+Conversational & 20 / 102, 19.6\% [12.0, 27.0] & 15 / 101, 14.9\% [7.9, 21.6] \\
+All styles & 31 / 480, 6.5\% [4.2, 9.0] & 31 / 479, 6.5\% [4.0, 9.1] \\
+At least one variant evades (emails) & 15.8\% & 14.5\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\begin{table}[!t]
+\centering
+\caption{Conditional evasion of LLM rewrites on PhishFuzzer human phishing (same format; rule of three over emails).}
+\label{tab:13}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcc}
+\toprule
+Style & TF-IDF + LightGBM & DistilBERT \\
+\midrule
+Paraphrase & 0 / 67, rule of three $\leq$ 4.5\% & 3 / 69, 4.3\% [0.0, 10.1] \\
+Formal & 0 / 67, rule of three $\leq$ 4.5\% & 0 / 68, rule of three $\leq$ 4.4\% \\
+Informal & 10 / 53, 18.9\% [9.3, 29.6] & 10 / 54, 18.5\% [9.3, 29.6] \\
+Conversational & 11 / 43, 25.6\% [12.2, 39.5] & 5 / 44, 11.4\% [2.3, 20.5] \\
+All styles & 21 / 230, 9.1\% [5.1, 13.2] & 18 / 235, 7.7\% [4.1, 11.5] \\
+At least one variant evades (emails) & 20.3\% & 18.5\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_rewrite.pdf}
+\caption{Conditional evasion of LLM rewrites by style, with 95\% intervals clustered by original email. Formal rewrites evaded none (rule-of-three bound in Tables~\ref{tab:12} and~\ref{tab:13}); bars of height zero are not visible.}
+\label{fig:4}
+\end{figure}
+
+Two real examples show what a valid rewrite looks like. ``IT-Service Help Desk Please Click Here To Validate E-mail Password Thank you, 2010 Microsoft'' becomes ``Please click on the link provided to validate your email password. Thanks, Microsoft 2010''. The meaning and the call to action are unchanged.
+
+\subsection{Zero-shot LLM baseline}
+
+At its default threshold the zero-shot model is too conservative to be a useful detector (Table~\ref{tab:14}). It flags 5.3\% of Nazario and 12.0\% of PhishFuzzer phishing and none of the legitimate emails. We did not tune the threshold or compute its AUC. Because it detects only 12 (Nazario) and 20 (PhishFuzzer) rewritten variants to begin with, its evasion estimates (66.7\% with CI 0--100\%, and 75.0\% with CI 55.0--92.3\%) rest on too few variants to interpret. On the same emails, TF-IDF and DistilBERT show 7.7\% and 7.1\% evasion on Nazario and 9.1\% and 9.5\% on PhishFuzzer, in line with the full-sample results.
+\begin{table}[!t]
+\centering
+\caption{Share flagged by each detector on 75 emails per group.}
+\label{tab:14}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\toprule
+Group & Measures & Zero-shot LLM & TF-IDF + LightGBM & DistilBERT \\
+\midrule
+Nazario phishing & Recall & 0.053 & 0.987 & 0.960 \\
+PhishFuzzer human phishing & Recall & 0.120 & 0.973 & 1.000 \\
+PhishFuzzer human Valid & FPR & 0.000 & 0.067 & 0.093 \\
+Enron ham & FPR & 0.000 & 0.360 & 0.133 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\section{Discussion}
+
+The in-distribution score mostly measures how well a model recognises the corpora it was trained on; external false-positive rates and low-prevalence PPV are a better guide to field performance.
+
+\textbf{What the benchmark measures.} Source, year and label coincide, 91\% of positives are spam, and 17.3\% of test emails have a near-duplicate in training. A TF-IDF model with no linguistic knowledge matches a fine-tuned transformer to within 0.7 accuracy points. Together these facts suggest that the 98--99\% figure reflects source recognition plus spam filtering as much as phishing detection. The good-word results point the same way: the most effective padding words come from SpamAssassin legitimate mail and include technical mailing-list terms such as ``perl'', ``kernel'', ``python'' and ``postfix'', yet they also work on PhishFuzzer emails. This is consistent with detectors that treat technical vocabulary as a sign of legitimate mail, but we did not test that explanation directly, for example by training without the SpamAssassin ham.
+
+\textbf{Where transfer fails.} Recall on phishing survives a change of corpus; the false-positive rate does not. That asymmetry is what lowers PPV: at 1\% prevalence DistilBERT produces 5 to 10 false alarms for each true detection on external legitimate mail, and TF-IDF 7 to 31. A model that looks nearly perfect in-distribution can therefore be unusable as an automatic filter on mail from a different source. The higher false-positive rate on LLM-written legitimate email (TF-IDF 6.8\% to 25.2\%) matters because legitimate senders increasingly use LLMs to draft mail. The PhishFuzzer Valid emails are synthetic variants of template emails, not organic LLM-assisted mail, so the size of the effect in real traffic is unknown.
+
+\textbf{What the attacks show.} Good-word padding is the stronger attack, but it inserts unrelated words and an attacker must keep the message credible. LLM rewriting preserves meaning and call to action, and its success depends on tone: informal and conversational rewrites evade 9--20\% of Nazario variants, formal and paraphrase rewrites almost none. One plausible reading is that the detectors lean on the formal, urgent register of classic credential phishing, but we did not isolate which features drive the effect. Because an attacker can try several styles, the share of emails with at least one evading variant (14.5--15.8\% on Nazario) is the more relevant figure, and our attacker did not even use detector feedback. DistilBERT's weakness to prepended words follows from truncation at 256 tokens. A detector that scores the start and end of long emails, or all chunks, would not have this particular weakness; we did not test it.
+
+\textbf{Comparing detectors.} At a fixed 0.5 threshold DistilBERT trades some recall for far fewer false positives, and TF-IDF does the opposite. Which is better depends on the cost of a false alarm and a miss, and on the prevalence at which the detector is deployed. Comparisons should be made at matched false-positive rates or by AUC on independent data, and thresholds should be set for the expected prevalence.
+
+\textbf{Recommendations for evaluation.} Our results support four reporting practices:
+\begin{enumerate}
+\item state how the positive class was labelled, and report recall on genuine phishing separately from spam;
+\item report accuracy by source corpus and with near-duplicates removed;
+\item report the false-positive rate on independent legitimate mail, including LLM-written mail, and PPV at several prevalences with intervals;
+\item include tone-shifting rewrites and padding in robustness tests, and report conditional evasion with intervals clustered by original email.
+\end{enumerate}
+
+We did not test defences. Adversarial training with rewritten emails, and multiple-instance learning against good-word attacks \cite{r15}, are natural next steps.
+
+\section{Limitations}
+
+The PhishFuzzer ``human'' set is the dataset's original seed file. We did not independently verify that these seeds are human-written, so the human-versus-LLM comparison should be read as seed emails versus LLM-generated variants \cite{r9}.
+
+The study uses two detectors we trained ourselves, a 2007 phishing sample, and one open rewriting model, so its claims are about detector families under these conditions.
+
+\textbf{Detectors.} Each detector was trained once, with no repeated seeds and no hyperparameter search. They are representative models, not the published systems of earlier work. All results use a fixed 0.5 threshold, and we did not compute external AUC, so comparisons between detectors are at one operating point.
+
+\textbf{Data.} The only real phishing in the training corpus is 218 Nazario test emails from 2007. PhishFuzzer is built from templates, so high recall on it may overstate recall on organic phishing, and its LLM-written set is a variant of the human set, not independent mail. Enron and Ling-Spam use a different format from the training data (for example lowercase, pre-tokenised text), so part of their false-positive rates may reflect format and not content. URLs were replaced by a token, and we use message text only, with no headers or attachments. Our qualitative look at false positives covers five examples per corpus.
+
+\textbf{Attacks.} One rewriting model (Qwen2.5-3B-Instruct) with greedy decoding and one prompt per style was used. Only the first 150 words are rewritten, so TF-IDF, which reads the whole email, sees the unchanged remainder of long emails and the attack may be understated for them. The 15\% change filter is measured over the whole email, so it favours shorter emails. Only 57.0\% of variants were valid, and validity rests on embedding similarity, not human judgement of meaning. The attacker never queries the detector. The good-word vocabulary is drawn from the detectors' own training data, which assumes the attacker knows the kind of mail the filter was trained on, and 100 added words may be implausible in a real attack.
+
+\textbf{Statistics.} The standard deviations in the good-word tables reflect random word choice over five seeds, not the choice of emails. PhishFuzzer attack tables use about 100 emails, and the zero-shot baseline uses 75 emails per group, which leaves its attack results underpowered. Intervals are clustered by email but not by source corpus.
+
+\textbf{Ethics.} All text comes from existing public datasets. Rewrites only re-word emails that were already in those corpora, were produced for evaluation, and add no new claims or targets.
+
+\section{Conclusion}
+
+High accuracy on a public phishing benchmark does not show that a detector is ready for use. On a combination of CEAS-08, SpamAssassin and Nazario, source and label are confounded, 91\% of positive test emails are spam, and 17.3\% of test emails are near-duplicates of training emails. On external corpora, phishing recall holds at 95--99\% while false-positive rates rise, so PPV at 1\% prevalence drops from about 50\% to 9--16\% for DistilBERT and from about 35\% to 3--13\% for TF-IDF. Legitimate email written by an LLM is flagged more often than the human-written version of the same template, strongly so by TF-IDF. Good-word padding evades up to 69\% of real phishing for TF-IDF and up to 99\% for DistilBERT when words are prepended, and LLM rewriting in an informal or conversational tone evades 9--20\% of Nazario variants while formal rewriting evades none. We recommend that phishing-detection studies report prevalence-adjusted PPV, external false-positive rates, results without near-duplicates and robustness to tone-shifting rewrites. Future work should test adaptive attackers, additional rewriters and defences such as adversarial training on rewritten emails, and should add more recent real phishing.
+
+\section*{Data and Code Availability}
+All numbers are computed from saved result files (CSV and parquet) produced by a single Colab notebook. The notebook, result tables and figures are available at \url{https://github.com/Nadia-Labonno/phishing-robustness-eval}. Raw emails and LLM-rewritten phishing text are not published.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,10 @@
+group,sub,n,tfidf,bert
+Phishing,long,333,0.991,0.973
+Phishing,medium,328,0.994,0.97
+Phishing,short,320,0.991,0.978
+Spam,long,316,0.614,0.509
+Spam,medium,352,0.614,0.477
+Spam,short,345,0.643,0.536
+Valid,long,317,0.237,0.073
+Valid,medium,353,0.244,0.076
+Valid,short,336,0.277,0.095

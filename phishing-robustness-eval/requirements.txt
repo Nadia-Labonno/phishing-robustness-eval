@@ -1,0 +1,12 @@
+pandas
+numpy
+scipy
+scikit-learn
+lightgbm
+transformers==4.48.3
+torch
+sentence-transformers
+pyarrow
+matplotlib
+joblib
+tqdm

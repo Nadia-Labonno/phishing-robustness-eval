@@ -1,0 +1,9 @@
+source,attack_type,total,valid,sim_mean,identical,refusal,url_dropped,accept_rate
+PF_human,conversational,100,44,0.789,0,0,13,0.44
+PF_human,formal,100,68,0.86,0,0,18,0.68
+PF_human,informal,100,54,0.803,0,0,14,0.54
+PF_human,paraphrase,100,69,0.846,0,0,12,0.69
+nazario,conversational,218,104,0.781,0,0,26,0.477
+nazario,formal,218,134,0.845,0,0,44,0.615
+nazario,informal,218,112,0.801,0,0,24,0.514
+nazario,paraphrase,218,140,0.827,0,0,25,0.642

@@ -1,0 +1,15 @@
+# never commit raw emails, model weights, caches or rewritten phishing text
+*.parquet
+*.npy
+*.joblib
+*.pt
+*.safetensors
+data/
+ext/
+__pycache__/
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+.ipynb_checkpoints/

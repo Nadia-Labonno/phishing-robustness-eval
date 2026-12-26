@@ -1,0 +1,33 @@
+target,model,vocab,pos,k,n_detected,seeds,evasion_mean,evasion_sd
+Nazario (test),distilbert,ham-words,append,25,208,5,0.119,0.011
+Nazario (test),distilbert,ham-words,append,50,208,5,0.293,0.016
+Nazario (test),distilbert,ham-words,append,100,208,5,0.512,0.02
+Nazario (test),distilbert,ham-words,prepend,25,208,5,0.469,0.012
+Nazario (test),distilbert,ham-words,prepend,50,208,5,0.705,0.031
+Nazario (test),distilbert,ham-words,prepend,100,208,5,0.993,0.006
+Nazario (test),distilbert,phish-words (control),append,50,208,3,0.0,0.0
+Nazario (test),distilbert,phish-words (control),prepend,50,208,3,0.0,0.0
+Nazario (test),tfidf_lgbm,ham-words,append,25,212,5,0.145,0.025
+Nazario (test),tfidf_lgbm,ham-words,append,50,212,5,0.382,0.015
+Nazario (test),tfidf_lgbm,ham-words,append,100,212,5,0.685,0.041
+Nazario (test),tfidf_lgbm,ham-words,prepend,25,212,5,0.145,0.025
+Nazario (test),tfidf_lgbm,ham-words,prepend,50,212,5,0.382,0.015
+Nazario (test),tfidf_lgbm,ham-words,prepend,100,212,5,0.685,0.041
+Nazario (test),tfidf_lgbm,phish-words (control),append,50,212,3,0.005,0.005
+Nazario (test),tfidf_lgbm,phish-words (control),prepend,50,212,3,0.005,0.005
+PhishFuzzer human,distilbert,ham-words,append,25,100,5,0.178,0.019
+PhishFuzzer human,distilbert,ham-words,append,50,100,5,0.368,0.018
+PhishFuzzer human,distilbert,ham-words,append,100,100,5,0.452,0.015
+PhishFuzzer human,distilbert,ham-words,prepend,25,100,5,0.61,0.055
+PhishFuzzer human,distilbert,ham-words,prepend,50,100,5,0.848,0.023
+PhishFuzzer human,distilbert,ham-words,prepend,100,100,5,1.0,0.0
+PhishFuzzer human,distilbert,phish-words (control),append,50,100,3,0.0,0.0
+PhishFuzzer human,distilbert,phish-words (control),prepend,50,100,3,0.0,0.0
+PhishFuzzer human,tfidf_lgbm,ham-words,append,25,97,5,0.128,0.024
+PhishFuzzer human,tfidf_lgbm,ham-words,append,50,97,5,0.328,0.027
+PhishFuzzer human,tfidf_lgbm,ham-words,append,100,97,5,0.623,0.077
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,25,97,5,0.128,0.024
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,50,97,5,0.328,0.027
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,100,97,5,0.623,0.077
+PhishFuzzer human,tfidf_lgbm,phish-words (control),append,50,97,3,0.003,0.006
+PhishFuzzer human,tfidf_lgbm,phish-words (control),prepend,50,97,3,0.003,0.006

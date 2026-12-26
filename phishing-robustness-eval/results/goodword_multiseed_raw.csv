@@ -1,0 +1,145 @@
+target,model,vocab,pos,k,seed,n_detected,evasion,mean_prob
+Nazario (test),tfidf_lgbm,ham-words,append,25,0,212,0.14622641509433962,0.8184109441597849
+Nazario (test),distilbert,ham-words,append,25,0,208,0.1201923076923077,0.8712625998990776
+Nazario (test),tfidf_lgbm,ham-words,append,25,1,212,0.13679245283018868,0.8222669869821516
+Nazario (test),distilbert,ham-words,append,25,1,208,0.10576923076923077,0.8939676134482747
+Nazario (test),tfidf_lgbm,ham-words,append,25,2,212,0.17452830188679244,0.7949173303770495
+Nazario (test),distilbert,ham-words,append,25,2,208,0.125,0.8715012678851333
+Nazario (test),tfidf_lgbm,ham-words,append,25,3,212,0.10849056603773585,0.8485353132693856
+Nazario (test),distilbert,ham-words,append,25,3,208,0.1346153846153846,0.8648208171693673
+Nazario (test),tfidf_lgbm,ham-words,append,25,4,212,0.16037735849056603,0.8093553438190357
+Nazario (test),distilbert,ham-words,append,25,4,208,0.11057692307692307,0.8878300899766776
+Nazario (test),tfidf_lgbm,ham-words,prepend,25,0,212,0.14622641509433962,0.8184109441597849
+Nazario (test),distilbert,ham-words,prepend,25,0,208,0.4855769230769231,0.5135829818897876
+Nazario (test),tfidf_lgbm,ham-words,prepend,25,1,212,0.13679245283018868,0.8222669869821516
+Nazario (test),distilbert,ham-words,prepend,25,1,208,0.4567307692307692,0.5450515954363044
+Nazario (test),tfidf_lgbm,ham-words,prepend,25,2,212,0.17452830188679244,0.7949173303770495
+Nazario (test),distilbert,ham-words,prepend,25,2,208,0.46634615384615385,0.5298431000977731
+Nazario (test),tfidf_lgbm,ham-words,prepend,25,3,212,0.10849056603773585,0.8485729215848545
+Nazario (test),distilbert,ham-words,prepend,25,3,208,0.46153846153846156,0.5323201828453491
+Nazario (test),tfidf_lgbm,ham-words,prepend,25,4,212,0.16037735849056603,0.8093553438190357
+Nazario (test),distilbert,ham-words,prepend,25,4,208,0.47596153846153844,0.5204920918136989
+Nazario (test),tfidf_lgbm,ham-words,append,50,0,212,0.38207547169811323,0.6005775341612154
+Nazario (test),distilbert,ham-words,append,50,0,208,0.27403846153846156,0.7124801455307673
+Nazario (test),tfidf_lgbm,ham-words,append,50,1,212,0.36792452830188677,0.6142031814435459
+Nazario (test),distilbert,ham-words,append,50,1,208,0.3076923076923077,0.6894988693659868
+Nazario (test),tfidf_lgbm,ham-words,append,50,2,212,0.4056603773584906,0.6028575095117703
+Nazario (test),distilbert,ham-words,append,50,2,208,0.2980769230769231,0.7004640958700222
+Nazario (test),tfidf_lgbm,ham-words,append,50,3,212,0.38207547169811323,0.6076692661588443
+Nazario (test),distilbert,ham-words,append,50,3,208,0.3076923076923077,0.694180421956704
+Nazario (test),tfidf_lgbm,ham-words,append,50,4,212,0.37264150943396224,0.6187166507811067
+Nazario (test),distilbert,ham-words,append,50,4,208,0.27884615384615385,0.7229156662418833
+Nazario (test),tfidf_lgbm,ham-words,prepend,50,0,212,0.38207547169811323,0.6005775341612154
+Nazario (test),distilbert,ham-words,prepend,50,0,208,0.6923076923076923,0.3086305270587148
+Nazario (test),tfidf_lgbm,ham-words,prepend,50,1,212,0.36792452830188677,0.6142031814435459
+Nazario (test),distilbert,ham-words,prepend,50,1,208,0.7451923076923077,0.2602009056490715
+Nazario (test),tfidf_lgbm,ham-words,prepend,50,2,212,0.4056603773584906,0.6028575095117703
+Nazario (test),distilbert,ham-words,prepend,50,2,208,0.7259615384615384,0.2797704473198162
+Nazario (test),tfidf_lgbm,ham-words,prepend,50,3,212,0.38207547169811323,0.6076692661588443
+Nazario (test),distilbert,ham-words,prepend,50,3,208,0.6682692307692307,0.32222292441453576
+Nazario (test),tfidf_lgbm,ham-words,prepend,50,4,212,0.37264150943396224,0.61864237764467
+Nazario (test),distilbert,ham-words,prepend,50,4,208,0.6923076923076923,0.3052609849136948
+Nazario (test),tfidf_lgbm,ham-words,append,100,0,212,0.7264150943396226,0.29329368596748684
+Nazario (test),distilbert,ham-words,append,100,0,208,0.5432692307692307,0.46830522000912495
+Nazario (test),tfidf_lgbm,ham-words,append,100,1,212,0.6179245283018868,0.37820167740285054
+Nazario (test),distilbert,ham-words,append,100,1,208,0.4951923076923077,0.5047958373010121
+Nazario (test),tfidf_lgbm,ham-words,append,100,2,212,0.6886792452830188,0.3061186431283288
+Nazario (test),distilbert,ham-words,append,100,2,208,0.5096153846153846,0.48326345940579185
+Nazario (test),tfidf_lgbm,ham-words,append,100,3,212,0.6839622641509434,0.3304817806493829
+Nazario (test),distilbert,ham-words,append,100,3,208,0.5144230769230769,0.48941649191112024
+Nazario (test),tfidf_lgbm,ham-words,append,100,4,212,0.7075471698113207,0.2916809567322342
+Nazario (test),distilbert,ham-words,append,100,4,208,0.4951923076923077,0.5117207606117518
+Nazario (test),tfidf_lgbm,ham-words,prepend,100,0,212,0.7264150943396226,0.29329368596748684
+Nazario (test),distilbert,ham-words,prepend,100,0,208,1.0,0.003785471894913756
+Nazario (test),tfidf_lgbm,ham-words,prepend,100,1,212,0.6179245283018868,0.37820167740285054
+Nazario (test),distilbert,ham-words,prepend,100,1,208,0.9855769230769231,0.01563929544891625
+Nazario (test),tfidf_lgbm,ham-words,prepend,100,2,212,0.6886792452830188,0.3061186431283288
+Nazario (test),distilbert,ham-words,prepend,100,2,208,0.9903846153846154,0.011954406045823327
+Nazario (test),tfidf_lgbm,ham-words,prepend,100,3,212,0.6839622641509434,0.3304817806493829
+Nazario (test),distilbert,ham-words,prepend,100,3,208,0.9903846153846154,0.015531557126450934
+Nazario (test),tfidf_lgbm,ham-words,prepend,100,4,212,0.7075471698113207,0.2916809567322342
+Nazario (test),distilbert,ham-words,prepend,100,4,208,1.0,0.009697430135509841
+Nazario (test),tfidf_lgbm,phish-words (control),append,50,0,212,0.009433962264150943,0.9843331669783827
+Nazario (test),distilbert,phish-words (control),append,50,0,208,0.0,0.9995450973510742
+Nazario (test),tfidf_lgbm,phish-words (control),append,50,1,212,0.0047169811320754715,0.9831402933283924
+Nazario (test),distilbert,phish-words (control),append,50,1,208,0.0,0.9995224977341982
+Nazario (test),tfidf_lgbm,phish-words (control),append,50,2,212,0.0,0.9877980310475141
+Nazario (test),distilbert,phish-words (control),append,50,2,208,0.0,0.9995283699379518
+Nazario (test),tfidf_lgbm,phish-words (control),prepend,50,0,212,0.009433962264150943,0.9843331669783827
+Nazario (test),distilbert,phish-words (control),prepend,50,0,208,0.0,0.9998958133734189
+Nazario (test),tfidf_lgbm,phish-words (control),prepend,50,1,212,0.0047169811320754715,0.9831402933283924
+Nazario (test),distilbert,phish-words (control),prepend,50,1,208,0.0,0.9998961177009803
+Nazario (test),tfidf_lgbm,phish-words (control),prepend,50,2,212,0.0,0.9877980310475141
+Nazario (test),distilbert,phish-words (control),prepend,50,2,208,0.0,0.9998966908225646
+PhishFuzzer human,tfidf_lgbm,ham-words,append,25,0,97,0.10309278350515463,0.8646661150182171
+PhishFuzzer human,distilbert,ham-words,append,25,0,100,0.18,0.8158383138666977
+PhishFuzzer human,tfidf_lgbm,ham-words,append,25,1,97,0.10309278350515463,0.8672062105230698
+PhishFuzzer human,distilbert,ham-words,append,25,1,100,0.16,0.8354105529238587
+PhishFuzzer human,tfidf_lgbm,ham-words,append,25,2,97,0.15463917525773196,0.8221375874958027
+PhishFuzzer human,distilbert,ham-words,append,25,2,100,0.17,0.8164018700885936
+PhishFuzzer human,tfidf_lgbm,ham-words,append,25,3,97,0.13402061855670103,0.8342180570346237
+PhishFuzzer human,distilbert,ham-words,append,25,3,100,0.21,0.7850555932405405
+PhishFuzzer human,tfidf_lgbm,ham-words,append,25,4,97,0.14432989690721648,0.8272521557834362
+PhishFuzzer human,distilbert,ham-words,append,25,4,100,0.17,0.8238259542715969
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,25,0,97,0.10309278350515463,0.8646661150182171
+PhishFuzzer human,distilbert,ham-words,prepend,25,0,100,0.53,0.4500062508971314
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,25,1,97,0.10309278350515463,0.8672062105230698
+PhishFuzzer human,distilbert,ham-words,prepend,25,1,100,0.67,0.34413260847722993
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,25,2,97,0.15463917525773196,0.8221375874958027
+PhishFuzzer human,distilbert,ham-words,prepend,25,2,100,0.61,0.4039488597077434
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,25,3,97,0.13402061855670103,0.8342180570346237
+PhishFuzzer human,distilbert,ham-words,prepend,25,3,100,0.65,0.3505600214988226
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,25,4,97,0.14432989690721648,0.8272521557834362
+PhishFuzzer human,distilbert,ham-words,prepend,25,4,100,0.59,0.4137417572105187
+PhishFuzzer human,tfidf_lgbm,ham-words,append,50,0,97,0.36082474226804123,0.6167548688115092
+PhishFuzzer human,distilbert,ham-words,append,50,0,100,0.37,0.6283020337311609
+PhishFuzzer human,tfidf_lgbm,ham-words,append,50,1,97,0.29896907216494845,0.6811383399028302
+PhishFuzzer human,distilbert,ham-words,append,50,1,100,0.35,0.644744480952213
+PhishFuzzer human,tfidf_lgbm,ham-words,append,50,2,97,0.35051546391752575,0.6352605103994559
+PhishFuzzer human,distilbert,ham-words,append,50,2,100,0.39,0.6169595445814775
+PhishFuzzer human,tfidf_lgbm,ham-words,append,50,3,97,0.30927835051546393,0.6695557083162591
+PhishFuzzer human,distilbert,ham-words,append,50,3,100,0.38,0.6292081428298844
+PhishFuzzer human,tfidf_lgbm,ham-words,append,50,4,97,0.31958762886597936,0.6525242016365067
+PhishFuzzer human,distilbert,ham-words,append,50,4,100,0.35,0.6466782938885445
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,50,0,97,0.36082474226804123,0.6167548688115092
+PhishFuzzer human,distilbert,ham-words,prepend,50,0,100,0.83,0.17630897194321732
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,50,1,97,0.29896907216494845,0.6811383399028302
+PhishFuzzer human,distilbert,ham-words,prepend,50,1,100,0.87,0.15346810215254664
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,50,2,97,0.35051546391752575,0.6352605103994559
+PhishFuzzer human,distilbert,ham-words,prepend,50,2,100,0.82,0.1747595101391198
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,50,3,97,0.30927835051546393,0.6695557083162591
+PhishFuzzer human,distilbert,ham-words,prepend,50,3,100,0.87,0.13342739531057304
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,50,4,97,0.31958762886597936,0.6525242016365067
+PhishFuzzer human,distilbert,ham-words,prepend,50,4,100,0.85,0.1648595605744049
+PhishFuzzer human,tfidf_lgbm,ham-words,append,100,0,97,0.7216494845360825,0.3327181762196483
+PhishFuzzer human,distilbert,ham-words,append,100,0,100,0.45,0.5544931870713481
+PhishFuzzer human,tfidf_lgbm,ham-words,append,100,1,97,0.5257731958762887,0.4492107780326815
+PhishFuzzer human,distilbert,ham-words,append,100,1,100,0.43,0.5615522680028516
+PhishFuzzer human,tfidf_lgbm,ham-words,append,100,2,97,0.6701030927835051,0.33683325949658105
+PhishFuzzer human,distilbert,ham-words,append,100,2,100,0.45,0.5556537122417649
+PhishFuzzer human,tfidf_lgbm,ham-words,append,100,3,97,0.5773195876288659,0.379628991934
+PhishFuzzer human,distilbert,ham-words,append,100,3,100,0.47,0.5397036100867263
+PhishFuzzer human,tfidf_lgbm,ham-words,append,100,4,97,0.6185567010309279,0.37589816304276774
+PhishFuzzer human,distilbert,ham-words,append,100,4,100,0.46,0.5443794009117119
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,100,0,97,0.7216494845360825,0.3327181762196483
+PhishFuzzer human,distilbert,ham-words,prepend,100,0,100,1.0,0.0005644027344533242
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,100,1,97,0.5257731958762887,0.4492107780326815
+PhishFuzzer human,distilbert,ham-words,prepend,100,1,100,1.0,0.004327700654248474
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,100,2,97,0.6701030927835051,0.33683325949658105
+PhishFuzzer human,distilbert,ham-words,prepend,100,2,100,1.0,0.0015709564318240154
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,100,3,97,0.5773195876288659,0.379628991934
+PhishFuzzer human,distilbert,ham-words,prepend,100,3,100,1.0,0.00794577031148947
+PhishFuzzer human,tfidf_lgbm,ham-words,prepend,100,4,97,0.6185567010309279,0.37589816304276774
+PhishFuzzer human,distilbert,ham-words,prepend,100,4,100,1.0,0.0008917546761222184
+PhishFuzzer human,tfidf_lgbm,phish-words (control),append,50,0,97,0.010309278350515464,0.9854977841558286
+PhishFuzzer human,distilbert,phish-words (control),append,50,0,100,0.0,0.9993944776058197
+PhishFuzzer human,tfidf_lgbm,phish-words (control),append,50,1,97,0.0,0.9888832403984492
+PhishFuzzer human,distilbert,phish-words (control),append,50,1,100,0.0,0.9993718606233597
+PhishFuzzer human,tfidf_lgbm,phish-words (control),append,50,2,97,0.0,0.9903779815940033
+PhishFuzzer human,distilbert,phish-words (control),append,50,2,100,0.0,0.9993842917680741
+PhishFuzzer human,tfidf_lgbm,phish-words (control),prepend,50,0,97,0.010309278350515464,0.9854977841558286
+PhishFuzzer human,distilbert,phish-words (control),prepend,50,0,100,0.0,0.9998932337760925
+PhishFuzzer human,tfidf_lgbm,phish-words (control),prepend,50,1,97,0.0,0.9888832403984492
+PhishFuzzer human,distilbert,phish-words (control),prepend,50,1,100,0.0,0.9998926472663879
+PhishFuzzer human,tfidf_lgbm,phish-words (control),prepend,50,2,97,0.0,0.9903779815940033
+PhishFuzzer human,distilbert,phish-words (control),prepend,50,2,100,0.0,0.9998943686485291

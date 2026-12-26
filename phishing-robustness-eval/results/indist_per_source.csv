@@ -1,0 +1,8 @@
+,,correct_tfidf_lgbm,correct_tfidf_lgbm,correct_distilbert,correct_distilbert
+,,mean,size,mean,size
+source_corpus,label,,,,
+ceas08,0,0.9809,2514,0.9916,2514
+ceas08,1,0.9935,2011,0.9975,2011
+nazario,1,0.9725,218,0.9541,218
+spamassassin,0,0.9832,597,0.9849,597
+spamassassin,1,0.9143,210,0.9381,210

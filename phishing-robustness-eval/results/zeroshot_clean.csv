@@ -1,0 +1,5 @@
+group,n,malicious,zero_shot_llm,tfidf_lgbm,distilbert
+Nazario phishing,75,True,0.05333333333333334,0.9866666666666667,0.96
+PF human phishing,75,True,0.12,0.9733333333333334,1.0
+PF human valid,75,False,0.0,0.06666666666666667,0.09333333333333334
+Enron ham,75,False,0.0,0.36,0.13333333333333333
